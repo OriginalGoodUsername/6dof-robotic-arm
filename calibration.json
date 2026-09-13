@@ -1,0 +1,23 @@
+{
+  "shoulder": {
+    "servo": 4,
+    "m": -1.0,
+    "b": 180.0,
+    "inverse_partner": 5
+  },
+  "elbow": {
+    "servo": 3,
+    "m": 1.0,
+    "b": 90.0,
+    "inverse_partner": null
+  },
+  "wrist": {
+    "servo": 2,
+    "m": -1.0,
+    "b": 90.0,
+    "inverse_partner": null
+  },
+  "base": {
+    "steps_per_deg": 2.2222222222222223
+  }
+}
