@@ -1,18 +1,14 @@
 #!/usr/bin/env python3
 """
-Calibration tool — maps IK joint angles (degrees) to your real servo values.
+Map joint angles to servo commands using two reference poses per joint.
 
-For each joint you jog the servo to two reference poses:
-    0 deg   = the link is IN LINE with the previous link (or horizontal for the
-              shoulder)
-    90 deg  = the link is PERPENDICULAR to the previous link (or vertical up)
-From those two points it builds a linear map:  servo = m * joint_deg + b
-and saves everything to  calibration.json  for arm.py / IK control to use.
+For the shoulder, use horizontal (0 degrees) and vertical (90 degrees).
+For elbow and wrist, use in-line (0 degrees) and folded (-90 degrees) poses.
+The fit is servo = m * joint_deg + b. The base is calibrated in steps per degree.
+Values are saved to calibration.json.
 
-The base (stepper) is calibrated separately as steps-per-degree.
-
-Run: python calibrate.py with the Serial Monitor closed.
-Requires matching servo/stepper firmware, which is not included here.
+Requires an Arduino receiver for channel,angle and STEP:count commands.
+Close the Serial Monitor before opening the connection.
 """
 
 import serial
@@ -33,7 +29,7 @@ SHOULDER_INVERSE_PARTNER = 5   # servo 5 mirrors servo 4
 
 # Each joint: two reference poses as (description, signed_angle_deg).
 # Signs match the IK convention: shoulder + is UP; elbow/wrist fold NEGATIVE
-# (forearm/gripper curl AWAY from you and downward — the reaching direction).
+# (forearm/gripper curl AWAY from you and downward - the reaching direction).
 REFS = {
     "shoulder": [("L1 HORIZONTAL, pointing straight out", 0.0),
                  ("L1 VERTICAL, pointing straight up", 90.0)],

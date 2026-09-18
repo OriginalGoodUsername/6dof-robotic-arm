@@ -1,17 +1,11 @@
 #!/usr/bin/env python3
 """
-arm.py — drive the real robotic arm from IK targets.
+Cartesian target control through an Arduino serial connection.
 
-Takes a Cartesian target (x, y, z), solves inverse kinematics, applies the
-per-joint calibration (calibration.json), and sends smooth servo + stepper
-commands to the Arduino.
-
-Usage:
-    python arm.py                 # interactive: type "x y z [pitch]"
-    python arm.py --sim           # no hardware; prints what it would send
-
-Requires Arduino firmware accepting servo, STEP:, and ROT: commands.
-The matching firmware and kinematics.py are not included in this release.
+Calls kinematics for joint angles, applies calibration.json, and interpolates
+servo and base-step commands. Serial output uses channel,angle and STEP:count.
+The --sim option prints commands instead of opening the serial port.
+Requires kinematics; hardware output also requires a matching serial receiver.
 """
 
 import argparse
@@ -148,8 +142,7 @@ class Arm:
         return x, y
 
     def apply_target(self, x, y, z, gripper_pitch=None):
-        """Solve IK and send immediately (no interpolation) — for live control
-        from sliders/gamepad. Returns (angles, ok, reason)."""
+        """Solve IK and send without interpolation. Return (angles, ok, reason)."""
         x, y = self._remap(x, y)
         angles, valid, reason = k.inverse_kinematics(x, y, z, gripper_pitch)
         if angles is None or not valid:

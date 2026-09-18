@@ -13,7 +13,7 @@ Controls:
   Start             : print servo positions
   Back              : quit
 
-Requires matching Arduino servo and ROT: stepper firmware, not included here.
+Requires an Arduino receiver for channel,angle and ROT:direction commands.
 """
 
 import os
@@ -111,8 +111,7 @@ class ArmController:
     # commands
 
     def move(self, servo, delta):
-        """Accumulate a (possibly fractional) delta and only send when the
-        rounded angle changes — gives smooth 1-degree-granular motion."""
+        """Accumulate fractional changes; send when the rounded angle changes."""
         self.pos[servo] = max(0.0, min(180.0, self.pos[servo] + delta))
         angle = int(round(self.pos[servo]))
         if angle == self.angles[servo]:
@@ -124,7 +123,7 @@ class ArmController:
             print(f"  -> servo {servo} (ch {channel}) = {angle}")
 
     def set_rotation(self, direction):
-        """Base rotation — send ROT only when direction changes."""
+        """Send ROT only when the base direction changes."""
         if direction == self._rot:
             return
         self._rot = direction
@@ -155,29 +154,29 @@ class ArmController:
     # main update
 
     def update(self):
-        # Servo 2 — LEFT stick (proportional: push more = move faster)
+        # Servo 2 - LEFT stick (proportional: push more = move faster)
         ly = self.axis(AXIS_LEFT_Y) * INVERT_LEFT_Y
         if abs(ly) > DEADZONE:
             self.move(GRIP_LEG, ly * STEP_SIZE)
 
-        # Servo 3 — RIGHT stick (reversed)
+        # Servo 3 - RIGHT stick (reversed)
         ry = self.axis(AXIS_RIGHT_Y) * INVERT_RIGHT_Y
         if abs(ry) > DEADZONE:
             self.move(SEC_LEG, ry * STEP_SIZE)
 
-        # Servo 0 — Gripper (A/B)
+        # Servo 0 - Gripper (A/B)
         if self.button(BTN_A):
             self.move(GRIPPER,  STEP_SIZE)
         elif self.button(BTN_B):
             self.move(GRIPPER, -STEP_SIZE)
 
-        # Servo 1 — Wrist (X/Y)
+        # Servo 1 - Wrist (X/Y)
         if self.button(BTN_X):
             self.move(WRIST,  STEP_SIZE)
         elif self.button(BTN_Y):
             self.move(WRIST, -STEP_SIZE)
 
-        # Servo 4 & 5 — First leg inverse pair (LT/RT), slower & gentler
+        # Servo 4 & 5 - First leg inverse pair (LT/RT), slower & gentler
         if self.button(BTN_LT):
             self.move(LIFT_A,  LIFT_STEP)
             self.move(LIFT_B, -LIFT_STEP)
@@ -185,7 +184,7 @@ class ArmController:
             self.move(LIFT_A, -LIFT_STEP)
             self.move(LIFT_B,  LIFT_STEP)
 
-        # Base rotation — L1/R1 or D-pad
+        # Base rotation - L1/R1 or D-pad
         hx = self.hat_x()
         if self.button(BTN_R1) or hx == 1:
             self.set_rotation(1)

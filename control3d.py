@@ -1,15 +1,10 @@
 #!/usr/bin/env python3
 """
-Reach, height, and base-yaw sliders for simulation or live arm control.
+Reach, height, and base-yaw sliders with a Matplotlib 3D arm view.
 
-    python control3d.py           # simulation only
-    python control3d.py --live    # also move the real servos + base
-
-Plot artists are reused. A 40 ms timer handles changed targets separately
-from slider events; actual redraw rate depends on the calculation and backend.
-Requires the missing kinematics.py module.
-
-Requires: matplotlib numpy   (+ pyserial for --live)
+Uses kinematics for forward and inverse calculations. Plot artists are reused;
+a 40 ms timer processes changed targets separately from slider events.
+The --live option sends targets through arm.py to the physical arm.
 """
 
 import argparse
@@ -66,7 +61,7 @@ class Controller3D:
         for s in (self.s_reach, self.s_height, self.s_base):
             s.on_changed(self._on_change)
 
-        self._timer = self.fig.canvas.new_timer(interval=40)   # ~25 FPS
+        self._timer = self.fig.canvas.new_timer(interval=40)   # requested timer interval: 40 ms
         self._timer.add_callback(self._tick)
         self._timer.start()
         self._update()
