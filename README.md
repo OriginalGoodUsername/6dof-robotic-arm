@@ -1,6 +1,6 @@
 # 6-DOF Robotic Arm
 
-I designed and assembled a 3D-printed arm with six servos, including a mirrored shoulder pair, on a NEMA-17 stepper base. Python solves inverse kinematics for typed XYZ targets and streams joint commands over serial to an Arduino Uno, which drives the servos through a PCA9685 and the base through an A4988.
+I designed and assembled a 3D-printed arm with six servos, including a mirrored shoulder pair, on a NEMA-17 stepper base. I wrote the Python control tools and the Arduino Uno firmware. Python solves inverse kinematics for typed XYZ targets and streams joint commands over serial to an Arduino Uno, which drives the servos through a PCA9685 and the base through an A4988.
 
 **Project by Vraj Patel · January to March 2026** · Write-up and 3D demo: [originalgoodusername.github.io/projects/robotic-arm/](https://originalgoodusername.github.io/projects/robotic-arm/)
 
@@ -23,11 +23,13 @@ I designed and assembled a 3D-printed arm with six servos, including a mirrored 
 | Part | Role |
 |---|---|
 | 3D-printed arm | Structure, my design |
-| 2 × Miuzei metal-geared servos | Mirrored shoulder pair |
+| 2 × Miuzei 20 kg high-torque metal-gear digital servos | Mirrored shoulder pair at the base of the arm |
 | 4 × MG996R | Elbow, wrist pitch, gripper orientation and gripper opening | <!-- src: RoboticArm/6-DOF robotic arm.txt -->
 | NEMA-17 stepper + A4988 driver | Base rotation (STEP on D3, DIR on D4) |
 | PCA9685 16-channel PWM driver | Servo signals, I2C address 0x40 (SDA A4, SCL A5) |
 | Arduino Uno | Serial command receiver |
+
+I started with MG996R servos at the shoulder. The Miuzei pair now carries the arm's weight on a metal servo horn. The NEMA-17 stepper turns the base.
 
 ## Architecture
 
